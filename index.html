@@ -34,6 +34,13 @@
   --amber-text:#6b4a00;
   --amber-pill:#F7C948;
   --amber-pill-text:#3b2a00;
+  --chip-warn-bg:#FFF2CC;
+  --chip-warn-border:#E0B84C;
+  --chip-warn-hover:#FFE9A6;
+  --chip-warn-text:#6b4a00;
+  --chip-warn-active-bg:#8a5a00;
+  --chip-warn-active-border:#6b4600;
+  --chip-warn-active-text:#ffffff;
   --table-head:#eff3f6;
   --header-from:#0d6b5d;
   --header-to:#0a5146;
@@ -64,6 +71,13 @@
     --amber-text:#ffe08a;
     --amber-pill:#c99a1e;
     --amber-pill-text:#1f1700;
+    --chip-warn-bg:#3C3213;
+    --chip-warn-border:#9E7B21;
+    --chip-warn-hover:#463a16;
+    --chip-warn-text:#ffe08a;
+    --chip-warn-active-bg:#d8a72e;
+    --chip-warn-active-border:#ffe08a;
+    --chip-warn-active-text:#1f1700;
     --table-head:#1a232b;
     --header-from:#11443c;
     --header-to:#0b2e28;
@@ -104,6 +118,11 @@ button{font-family:inherit}
 .chip{appearance:none;border:1px solid var(--border-strong);background:var(--chip-bg);color:var(--chip-text);border-radius:999px;padding:4px 10px;font-size:13px;line-height:1.35;cursor:pointer;white-space:nowrap;transition:background .12s,border-color .12s,color .12s}
 .chip:hover{border-color:var(--accent-border)}
 .chip[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-weight:700}
+.chip:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.chip.has-non5900{background:var(--chip-warn-bg);border-color:var(--chip-warn-border);color:var(--chip-warn-text);font-weight:600}
+.chip.has-non5900:hover{background:var(--chip-warn-hover);border-color:var(--chip-warn-border)}
+.chip.has-non5900[aria-pressed="true"]{background:var(--chip-warn-active-bg);border-color:var(--chip-warn-active-border);color:var(--chip-warn-active-text);font-weight:700}
+.chip.has-non5900 .cnt{opacity:.85}
 .chip .cnt{font-variant-numeric:tabular-nums;opacity:.72;font-weight:600}
 .chip[aria-pressed="true"] .cnt{opacity:.85}
 
@@ -349,15 +368,16 @@ table.result td.c-copy{width:1%;white-space:nowrap;text-align:right;padding-left
   DATA.forEach(function (d) {
     var g = null;
     for (var i = 0; i < DRUGS.length; i++) { if (DRUGS[i].key === d.key) { g = DRUGS[i]; break; } }
-    if (!g) { g = { key: d.key, code: d.code, name: d.name, count: 0 }; DRUGS.push(g); }
+    if (!g) { g = { key: d.key, code: d.code, name: d.name, count: 0, non5900: 0 }; DRUGS.push(g); }
     g.count++;
+    if (d.highlight) g.non5900++;
   });
 
   var state = { q: '', drug: 'all', exam: 'all', time: 'all', self: 'all' };
 
   // ---- controls ----
   var chipDefs = [{ key: 'all', label: '전체', count: DATA.length }].concat(
-    DRUGS.map(function (g) { return { key: g.key, label: (g.code ? g.code + ' ' : '') + g.name, count: g.count }; })
+    DRUGS.map(function (g) { return { key: g.key, label: (g.code ? g.code + ' ' : '') + g.name, count: g.count, non5900: g.non5900 }; })
   );
 
   var drugChipsEl = $('#drugChips');
@@ -371,7 +391,10 @@ table.result td.c-copy{width:1%;white-space:nowrap;text-align:right;padding-left
   var resetBtn = $('#resetBtn');
 
   drugChipsEl.innerHTML = chipDefs.map(function (c) {
-    return '<button type="button" class="chip" data-drug="' + esc(c.key) + '" aria-pressed="false">' + esc(c.label) +
+    var warn = c.non5900 > 0;
+    var cls = 'chip' + (warn ? ' has-non5900' : '');
+    var title = warn ? ' title="5,900원 외 조합 포함 (' + c.non5900 + '건)"' : '';
+    return '<button type="button" class="' + cls + '" data-drug="' + esc(c.key) + '"' + (warn ? ' data-non5900="' + c.non5900 + '"' : '') + title + ' aria-pressed="false">' + esc(c.label) +
       ' <span class="cnt">(' + c.count + ')</span></button>';
   }).join('');
 
