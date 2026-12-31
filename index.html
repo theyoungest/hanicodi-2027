@@ -141,6 +141,13 @@ button{font-family:inherit}
 .summary-count{font-size:15px;font-weight:700;color:var(--text);margin-right:2px;white-space:nowrap}
 .summary-count b{color:var(--accent);font-weight:800}
 .cond{display:inline-flex;align-items:center;background:var(--accent-weak);border:1px solid var(--accent-border);color:var(--accent);border-radius:999px;padding:2px 9px;font-size:12px;font-weight:600;line-height:1.4;word-break:keep-all}
+.cond.cond-self.tone-1900{background:var(--t1900-bg);border-color:var(--t1900-border);color:var(--t1900-text)}
+.cond.cond-self.tone-2400{background:var(--t2400-bg);border-color:var(--t2400-border);color:var(--t2400-text)}
+.cond.cond-self.tone-4900{background:var(--t4900-bg);border-color:var(--t4900-border);color:var(--t4900-text)}
+.cond.cond-self.cond-self-5900{display:inline-block}
+.cond-badge{display:inline;padding:0 5px;margin:0 1px;border-radius:999px;border:1px solid transparent;font-size:11px;font-weight:700;line-height:1.5}
+.cond-badge.tone-5800{background:var(--t5800-bg);border-color:var(--t5800-border);color:var(--t5800-text)}
+.cond-badge.tone-6000{background:var(--t6000-bg);border-color:var(--t6000-border);color:var(--t6000-text)}
 .legend{margin-left:auto;display:inline-flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:3px 6px;font-size:12px;color:var(--muted)}
 .lg-item{display:inline-flex;align-items:center;gap:4px;white-space:nowrap;font-variant-numeric:tabular-nums}
 .lg-sep{color:var(--border-strong)}
@@ -555,16 +562,22 @@ table.result td.c-copy{width:1%;white-space:nowrap;text-align:right;padding-left
     if (state.drug !== 'all') {
       var g = null;
       for (var i = 0; i < DRUGS.length; i++) { if (DRUGS[i].key === state.drug) { g = DRUGS[i]; break; } }
-      pills.push('약: ' + (g ? (g.code ? g.code + ' ' : '') + g.name : state.drug));
+      pills.push({ cls: '', html: esc('약: ' + (g ? (g.code ? g.code + ' ' : '') + g.name : state.drug)) });
     }
-    if (state.exam !== 'all') pills.push('진찰료: ' + state.exam);
-    if (state.time !== 'all') pills.push('시간: ' + state.time);
-    if (state.self !== 'all') pills.push('본인부담금: ' + (SELF_LABELS[state.self] || state.self));
-    if (norm(state.q)) pills.push('검색: “' + state.q.trim() + '”');
+    if (state.exam !== 'all') pills.push({ cls: '', html: esc('진찰료: ' + state.exam) });
+    if (state.time !== 'all') pills.push({ cls: '', html: esc('시간: ' + state.time) });
+    if (state.self !== 'all') {
+      if (state.self === '5900') {
+        pills.push({ cls: ' cond-self cond-self-5900', html: '본인부담금: 5,900원 (<span class="cond-badge tone-5800">5,800원</span>·<span class="cond-badge tone-6000">6,000원</span> 포함)' });
+      } else {
+        pills.push({ cls: ' cond-self tone-' + esc(state.self), html: esc('본인부담금: ' + (SELF_LABELS[state.self] || state.self)) });
+      }
+    }
+    if (norm(state.q)) pills.push({ cls: '', html: esc('검색: “' + state.q.trim() + '”') });
 
     summaryEl.innerHTML =
       '<span class="summary-count">총 ' + DATA.length + '건 중 <b id="shownCount">' + rows.length + '건</b> 표시</span>'
-      + pills.map(function (p) { return '<span class="cond">' + esc(p) + '</span>'; }).join('')
+      + pills.map(function (p) { return '<span class="cond' + p.cls + '">' + p.html + '</span>'; }).join('')
       + '<span class="legend" aria-label="본인부담금별 음영">' + TONE_ORDER.map(function (t) {
         return '<span class="lg-item"><span class="swatch tone-' + t + '" aria-hidden="true"></span>' + TONE_LABEL[t] + '(' + TONE_COUNTS[t] + ')</span>';
       }).join('<span class="lg-sep" aria-hidden="true">·</span>') + '</span>';
